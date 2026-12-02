@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Web UI Checker
 
-## Getting Started
+WebページのUIや基本的な表示問題を自動チェックするWebアプリケーションです。
 
-First, run the development server:
+URLを入力すると、Playwrightで対象ページを開き、UIに関するチェックを実行して結果をブラウザ上に表示します。
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+現在はポートフォリオとして開発中です。
+
+## Features
+
+現在、以下のチェックに対応しています。
+
+### Horizontal Overflow Check
+
+- ページ幅と表示領域の幅を比較
+- 横方向のオーバーフローを検出
+
+### Broken Images Check
+
+- ページ内の `<img>` 要素を取得
+- 画像の読み込み状態を確認
+- 読み込みに失敗している画像を検出
+
+## Tech Stack
+
+### Frontend
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+
+### Backend
+
+- Python
+- FastAPI
+
+### Browser Automation
+
+- Playwright
+
+## Architecture
+
+```text
+Browser
+   ↓
+Next.js / React
+   ↓
+Next.js API
+   ↓
+FastAPI
+   ↓
+Playwright
+   ↓
+Target Web Page
+   ↓
+Check Results
+   ↓
+React UI
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+フロントエンドとチェック処理を分離し、Next.jsからFastAPIへHTTPリクエストを送る構成にしています。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Current Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Horizontal Overflow
 
-## Learn More
+Playwrightからページの以下の値を取得します。
 
-To learn more about Next.js, take a look at the following resources:
+- `document.documentElement.scrollWidth`
+- `document.documentElement.clientWidth`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`scrollWidth > clientWidth` の場合、横方向のオーバーフローが存在すると判定します。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Broken Images
 
-## Deploy on Vercel
+ページ内の `<img>` 要素を取得し、各画像の `naturalWidth` を確認します。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`naturalWidth === 0` の画像を読み込み失敗として検出します。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```text
+web-ui-checker/
+├─ backend/
+│  ├─ checks/
+│  │  ├─ overflow.py
+│  │  └─ broken_images.py
+│  ├─ main.py
+│  └─ ui_checker.py
+│
+├─ src/
+│  ├─ app/
+│  │  ├─ api/
+│  │  └─ page.tsx
+│  │
+│  └─ components/
+│     └─ UrlForm.tsx
+│
+└─ README.md
+```
+
+## Development Status
+
+現在開発中です。
+
+今後はチェック項目、エラーハンドリング、結果表示、テストなどを追加し、Web UI / QA支援ツールとして機能を拡張する予定です。
+
+## Purpose
+
+このプロジェクトでは、以下の技術を組み合わせたWebアプリケーション開発を実践しています。
+
+- React / TypeScriptによるフロントエンド開発
+- Next.jsによるWebアプリケーション構築
+- FastAPIによるPython API開発
+- Playwrightによるブラウザ自動操作・UIチェック
+- フロントエンドとバックエンド間のHTTP / JSON通信
+- UIチェック処理のモジュール化
