@@ -1,8 +1,9 @@
 export async function POST(request: Request) {
     const body = await request.json();
     const url = body.url;
+    const backendUrl =  process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 
-    const response = await fetch("http://127.0.0.1:8000/check", {
+    const response = await fetch(`${backendUrl}/check`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

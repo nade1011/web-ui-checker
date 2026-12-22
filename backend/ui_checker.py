@@ -13,10 +13,13 @@ def check_ui(url: str):
 
         overflow_result = check_overflow(page)
         broken_images_result = check_broken_images(page)
+        
 
-        return {
+        result = {
             "status": "pass",
             "url": url,
             "overflow_check": overflow_result,
             "broken_images_check": broken_images_result
         }
+        browser.close()
+        return result
